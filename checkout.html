@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout - Inclusive Creations 3D Prints</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, sans-serif;
+      background-color: #f6f6f2;
+      color: #111;
+      min-height: 100vh;
+    }
+    a { color: #ff4d2e; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .header {
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: #111;
+      text-decoration: none;
+    }
+    .header-logo img {
+      height: 40px;
+      width: auto;
+    }
+    .back-link {
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Order summary sidebar */
+    .order-summary {
+      background: #fff;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      position: sticky;
+      top: 2rem;
+    }
+    .order-summary h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .order-item {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .order-item:last-of-type { border-bottom: none; }
+    .order-item img {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 0.5rem;
+    }
+    .order-item-info { flex: 1; }
+    .order-item-name { font-weight: 600; font-size: 0.9rem; }
+    .order-item-qty { font-size: 0.8rem; color: #666; }
+    .order-item-price { font-weight: 700; font-size: 0.9rem; color: #ff4d2e; white-space: nowrap; }
+    .order-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 2px solid #e5e5e5;
+    }
+    .order-total-label { font-weight: 600; font-size: 1.1rem; }
+    .order-total-price { font-weight: 700; font-size: 1.5rem; color: #111; }
+
+    /* Form styles */
+    .checkout-form {
+      background: #fff;
+      border-radius: 1rem;
+      padding: 2rem;
+    }
+    .form-section {
+      margin-bottom: 1.5rem;
+    }
+    .form-section h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: #111;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .form-row.full { grid-template-columns: 1fr; }
+    @media (max-width: 500px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: #333;
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      padding: 0.75rem 1rem;
+      border: 1.5px solid #ddd;
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+      font-family: Inter, sans-serif;
+      transition: border-color 0.2s;
+      background: #fafafa;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #ff4d2e;
+      background: #fff;
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 1rem;
+      background: #ff4d2e;
+      color: #fff;
+      border: none;
+      border-radius: 9999px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+      margin-top: 0.5rem;
+    }
+    .submit-btn:hover { transform: scale(1.02); }
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .empty-cart-msg {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: #fff;
+      border-radius: 1rem;
+    }
+    .empty-cart-msg p {
+      font-size: 1.1rem;
+      color: #666;
+      margin-bottom: 1.5rem;
+    }
+    .empty-cart-msg a {
+      display: inline-block;
+      padding: 0.75rem 2rem;
+      background: #ff4d2e;
+      color: #fff;
+      border-radius: 9999px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .empty-cart-msg a:hover { transform: scale(1.02); }
+
+    .payment-note {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      color: #166534;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="/" class="header-logo">
+      <img src="/images/logo.png" alt="Inclusive Creations 3D Prints" />
+      Inclusive Creations
+    </a>
+    <a href="/" class="back-link">&larr; Back to shop</a>
+  </header>
+
+  <div class="container">
+    <h1>Checkout</h1>
+    <div id="checkout-content"></div>
+  </div>
+
+  <!-- Hidden Netlify form for detection during deploy -->
+  <form name="orders" netlify netlify-honeypot="bot-field" hidden>
+    <input name="name" />
+    <input name="email" />
+    <input name="phone" />
+    <input name="address" />
+    <input name="city" />
+    <input name="postcode" />
+    <textarea name="notes"></textarea>
+    <input name="order-items" />
+    <input name="order-total" />
+  </form>
+
+  <script>
+    (function() {
+      var cart = [];
+      var cartTotal = '0.00';
+
+      try {
+        cart = JSON.parse(localStorage.getItem('ic3d_cart')) || [];
+        cartTotal = localStorage.getItem('ic3d_cartTotal') || '0.00';
+      } catch(e) {
+        cart = [];
+      }
+
+      var content = document.getElementById('checkout-content');
+
+      if (!cart.length) {
+        content.innerHTML =
+          '<div class="empty-cart-msg">' +
+            '<p>Your basket is empty. Add some items before checking out.</p>' +
+            '<a href="/">Continue Shopping</a>' +
+          '</div>';
+        return;
+      }
+
+      // Build order summary items HTML
+      var itemsHTML = '';
+      for (var i = 0; i < cart.length; i++) {
+        var item = cart[i];
+        itemsHTML +=
+          '<div class="order-item">' +
+            '<img src="' + item.image + '" alt="' + item.name + '" />' +
+            '<div class="order-item-info">' +
+              '<div class="order-item-name">' + item.name + '</div>' +
+              '<div class="order-item-qty">Qty: ' + item.quantity + '</div>' +
+            '</div>' +
+            '<div class="order-item-price">&pound;' + (item.price * item.quantity).toFixed(2) + '</div>' +
+          '</div>';
+      }
+
+      // Build a plain-text order summary for the form submission
+      var orderText = '';
+      for (var j = 0; j < cart.length; j++) {
+        var ci = cart[j];
+        orderText += ci.name + ' x' + ci.quantity + ' @ \u00a3' + ci.price.toFixed(2) + ' = \u00a3' + (ci.price * ci.quantity).toFixed(2) + '\n';
+      }
+
+      content.innerHTML =
+        '<div class="checkout-grid">' +
+          '<form class="checkout-form" id="order-form" name="orders" method="POST" data-netlify="true" netlify-honeypot="bot-field">' +
+            '<input type="hidden" name="form-name" value="orders" />' +
+            '<p hidden><label>Don\'t fill this out: <input name="bot-field" /></label></p>' +
+            '<input type="hidden" name="order-items" value="" id="order-items-field" />' +
+            '<input type="hidden" name="order-total" value="" id="order-total-field" />' +
+
+            '<div class="form-section">' +
+              '<h3>Contact Information</h3>' +
+              '<div class="form-row">' +
+                '<div class="form-group">' +
+                  '<label for="name">Full Name *</label>' +
+                  '<input type="text" id="name" name="name" required placeholder="e.g. Jane Smith" />' +
+                '</div>' +
+                '<div class="form-group">' +
+                  '<label for="email">Email Address *</label>' +
+                  '<input type="email" id="email" name="email" required placeholder="jane@example.com" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="form-row full">' +
+                '<div class="form-group">' +
+                  '<label for="phone">Phone Number</label>' +
+                  '<input type="tel" id="phone" name="phone" placeholder="07123 456789" />' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="form-section">' +
+              '<h3>Shipping Address</h3>' +
+              '<div class="form-row full">' +
+                '<div class="form-group">' +
+                  '<label for="address">Street Address *</label>' +
+                  '<input type="text" id="address" name="address" required placeholder="123 High Street" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="form-row">' +
+                '<div class="form-group">' +
+                  '<label for="city">City *</label>' +
+                  '<input type="text" id="city" name="city" required placeholder="Liverpool" />' +
+                '</div>' +
+                '<div class="form-group">' +
+                  '<label for="postcode">Postcode *</label>' +
+                  '<input type="text" id="postcode" name="postcode" required placeholder="L1 1AA" />' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="form-section">' +
+              '<h3>Order Notes</h3>' +
+              '<div class="form-row full">' +
+                '<div class="form-group">' +
+                  '<label for="notes">Special requests or colour preferences (optional)</label>' +
+                  '<textarea id="notes" name="notes" placeholder="e.g. Rainbow colour for the snake, gift wrap please..."></textarea>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="payment-note">' +
+              'Payment will be arranged after order confirmation. We will contact you via email with payment details and to confirm your order.' +
+            '</div>' +
+
+            '<button type="submit" class="submit-btn" id="submit-btn">Place Order</button>' +
+          '</form>' +
+
+          '<div class="order-summary">' +
+            '<h2>Order Summary</h2>' +
+            itemsHTML +
+            '<div class="order-total">' +
+              '<span class="order-total-label">Total</span>' +
+              '<span class="order-total-price">&pound;' + cartTotal + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      // Set hidden field values
+      document.getElementById('order-items-field').value = orderText;
+      document.getElementById('order-total-field').value = '\u00a3' + cartTotal;
+
+      // Handle form submission
+      var form = document.getElementById('order-form');
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        var btn = document.getElementById('submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Placing order...';
+
+        var formData = new FormData(form);
+
+        fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(formData).toString()
+        })
+        .then(function(response) {
+          if (response.ok) {
+            // Clear cart from localStorage
+            localStorage.removeItem('ic3d_cart');
+            localStorage.removeItem('ic3d_cartTotal');
+            // Redirect to success page
+            window.location.href = '/order-success.html';
+          } else {
+            throw new Error('Form submission failed');
+          }
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Place Order';
+          alert('There was a problem placing your order. Please try again.');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
